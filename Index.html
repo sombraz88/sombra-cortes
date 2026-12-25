@@ -1,0 +1,31 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sombra Cortes</title>
+</head>
+<body>
+  <h1>Sombra Cortes</h1>
+  <p id="status">Conectando ao banco de dados...</p>
+
+  <script type="module">
+    import { createClient } from
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const supabase = createClient(
+      'https://zptnqvqwvbshfoidgrci.supabase.co',
+      'sb_publishable_6wxrNGQaFmxo-tq91lVdXQ_8KOQj156'
+    );
+
+    const { data, error } = await supabase
+      .from('configuracoes')
+      .select('*');
+
+    document.getElementById('status').textContent =
+      error ? 'Erro de conexão: ' + error.message :
+      'Conexão com Supabase estabelecida!';
+  </script>
+</body>
+</html>
