@@ -148,7 +148,10 @@ footer{margin-top:38px;background:#252525;color:#fff;text-align:center;padding:2
  </div>
 </div>
 <script>
-const SUPABASE_URL='https://zptnqvqwvbshfoidgrci.supabase.co';
+const SUPABASE_URL = 'https://zptnqvqwvbshfoidgrci.supabase.co';
+const SUPABASE_KEY = 'COLE_AQUI_SUA_CHAVE_ANON_PUBLIC';
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const SUPABASE_KEY='sb_publishable_6wxRNGQaFmxo-tq91lVdXQ_8KOQj156';
 const ADMIN_EMAIL='lojasombra@gmail.com';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
