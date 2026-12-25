@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4511e">
+<meta name="description" content="Achadinhos, ofertas e produtos selecionados.">
+<title>Sombra Cortes | Ofertas</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--orange:#f4511e;--dark:#252525;--muted:#777;--bg:#f5f5f5;--line:#e9e9e9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--dark)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{background:white;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px #00000012}
+.top{background:var(--orange);color:white;text-align:center;padding:7px;font-size:11px;letter-spacing:.3px}
+.head{max-width:1200px;margin:auto;padding:12px 15px;display:flex;align-items:center;gap:13px}
+.brand{display:flex;align-items:center;gap:9px;min-width:155px}
+.brand img{width:42px;height:42px;object-fit:contain;border-radius:8px}
+.brand h1{font-size:19px;margin:0;color:var(--orange);overflow-wrap:anywhere}
+.search{flex:1;display:flex;border:2px solid var(--orange);border-radius:8px;overflow:hidden;min-width:0}
+.search input{border:0;outline:0;padding:11px;width:100%;min-width:0}
+.search button{border:0;background:var(--orange);color:white;padding:0 16px}
+.admin-link,.menu-toggle{width:40px;height:40px;flex:none;border:0;background:#333;color:white;border-radius:8px;font-size:19px}
+.platforms{max-width:1200px;margin:auto;display:flex;justify-content:center;align-items:center;gap:20px;padding:8px 15px 12px}
+.platform-btn{width:48px;height:42px;border:1px solid #eee;background:white;border-radius:10px;display:grid;place-items:center;transition:.15s}
+.platform-btn img{width:30px;height:30px;object-fit:contain}
+.platform-btn.active{border:2px solid var(--orange);box-shadow:0 2px 8px #f4511e22}
+main{max-width:1200px;margin:18px auto;padding:0 15px}
+.hero{background:linear-gradient(110deg,#f4511e,#ff8b42);color:white;padding:23px 25px;border-radius:12px;margin-bottom:16px}
+.hero h2{font-size:24px;margin:0 0 7px}
+.hero p{margin:0;font-size:14px}
+.banner-wrap{position:relative;margin:0 0 22px;border-radius:12px;overflow:hidden;background:#ececec;aspect-ratio:16/6;max-height:205px;min-height:105px}
+.banner-track{height:100%;display:flex;transition:transform .35s ease}
+.banner-slide{min-width:100%;height:100%;display:block;position:relative}
+.banner-slide img{display:block;width:100%;height:100%;object-fit:cover}
+.banner-placeholder{height:100%;display:grid;place-items:center;color:#888;font-size:13px}
+.banner-arrow{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:#ffffffd9;color:#333;font-size:20px;z-index:2}
+.banner-arrow.prev{left:9px}.banner-arrow.next{right:9px}
+.banner-dots{position:absolute;bottom:9px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:2}
+.banner-dot{width:7px;height:7px;border:0;border-radius:50%;padding:0;background:#ffffff99}
+.banner-dot.active{background:white;width:18px;border-radius:8px}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:18px;align-items:start}
+.sidebar{background:white;border-radius:10px;padding:13px;position:sticky;top:145px}
+.sidebar h3{font-size:15px;margin:3px 0 12px}
+.category-list{display:flex;flex-direction:column;gap:5px}
+.category-btn{border:0;background:transparent;text-align:left;padding:10px;border-radius:7px;color:#444;font-size:13px}
+.category-btn.active,.category-btn:hover{background:#fff0e9;color:var(--orange);font-weight:bold}
+.content{min-width:0}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:8px 0 13px}
+.section-title h2{font-size:19px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.card{background:white;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px #0000000a;position:relative;min-width:0}
+.photo{height:180px;background:#eee;position:relative}
+.photo img{width:100%;height:100%;object-fit:contain}
+.tag{position:absolute;top:8px;left:8px;background:var(--orange);color:white;padding:5px 7px;border-radius:4px;font-size:10px;font-weight:bold}
+.tag.secondary{top:auto;bottom:8px;background:#333}
+.info{padding:11px}
+.info h3{font-size:13px;line-height:1.4;height:37px;overflow:hidden;margin:0 0 8px}
+.old{font-size:11px;color:#999;text-decoration:line-through}
+.price{font-size:20px;font-weight:bold;color:var(--orange);margin:3px 0}
+.platform{font-size:11px;color:#777;margin:7px 0}
+.actions{display:flex;gap:6px}
+.buy{flex:1;border:0;background:var(--orange);color:white;padding:9px 4px;border-radius:6px;font-weight:bold;font-size:12px}
+.share{border:1px solid #ddd;background:white;border-radius:6px;padding:7px 10px}
+.empty{text-align:center;padding:35px 15px;color:#777;grid-column:1/-1;background:white;border-radius:10px}
+footer{margin-top:38px;background:#252525;color:white;text-align:center;padding:27px 15px}
+.social{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;margin:14px}
+.social a{color:white;text-decoration:none;font-size:13px}
+footer p{font-size:12px;color:#bbb}
+.overlay{display:none;position:fixed;inset:0;background:#0009;z-index:30;align-items:center;justify-content:center;padding:12px}
+.overlay.show{display:flex}
+.panel{background:white;width:100%;max-width:850px;max-height:92vh;overflow:auto;border-radius:12px;padding:18px}
+.panel h2{margin-top:0}
+.login{max-width:400px}
+.field{display:flex;flex-direction:column;gap:5px;margin:11px 0}
+.field label{font-size:13px;font-weight:bold}
+.field input,.field select,.field textarea{padding:10px;border:1px solid #ddd;border-radius:6px;width:100%;background:white}
+.field textarea{min-height:70px}
+.btn{border:0;border-radius:6px;padding:10px 13px;background:var(--orange);color:white}
+.btn.dark{background:#333}.btn.red{background:#c62828}.btn.light{background:#eee;color:#333}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0}
+.admin-product{display:flex;align-items:center;gap:9px;border-bottom:1px solid #eee;padding:9px 0}
+.admin-product img{width:48px;height:48px;object-fit:contain;background:#f5f5f5;border-radius:5px}
+.admin-product .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.admin-product p{margin:4px 0;font-size:12px;color:#777}
+#message{padding:10px;background:#fff4ed;color:#a33;border-radius:6px;display:none;margin:10px 0;font-size:13px}
+.hidden{display:none!important}
+.drawer-backdrop{display:none}
+.small-note{font-size:12px;color:#777;line-height:1.45}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:165px}}
+@media(max-width:750px){
+ .head{gap:8px;padding:10px 12px}.brand{min-width:0;flex:1}.brand h1{font-size:17px}.brand img{width:36px;height:36px}
+ .search{order:3;flex-basis:100%}.search input{padding:10px}.search button{padding:0 13px}
+ .admin-link,.menu-toggle{width:36px;height:36px}
+ .platforms{gap:17px;padding:7px 12px 10px}.platform-btn{width:43px;height:38px}.platform-btn img{width:27px;height:27px}
+ main{margin:13px auto;padding:0 10px}
+ .hero{padding:18px;margin-bottom:12px}.hero h2{font-size:20px}.hero p{font-size:13px}
+ .banner-wrap{aspect-ratio:16/7;max-height:145px;min-height:88px;margin-bottom:16px;border-radius:9px}
+ .layout{display:block}.sidebar{display:none}
+ .drawer-backdrop.show{display:block;position:fixed;inset:0;background:#0008;z-index:24}
+ .sidebar.drawer{display:block;position:fixed;z-index:25;top:0;bottom:0;left:0;width:min(82vw,290px);border-radius:0 12px 12px 0;overflow:auto;padding:18px;box-shadow:4px 0 20px #0002}
+ .category-list{gap:4px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .photo{height:150px}.info{padding:9px}.info h3{font-size:12px;height:34px}
+ .price{font-size:18px}.buy{font-size:11px;padding:9px 3px}
+ .section-title h2{font-size:17px}
+}
+@media(max-width:370px){.photo{height:125px}.info{padding:8px}.price{font-size:16px}.platforms{gap:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">ACHADINHOS • OFERTAS • PRODUTOS SELECIONADOS</div>
+ <div class="head">
+  <button class="menu-toggle" aria-label="Abrir categorias" onclick="toggleDrawer()">☰</button>
+  <div class="brand"><img id="logo" class="hidden" alt="Logo"><h1 id="brandName">Sombra Cortes</h1></div>
+  <div class="search"><input id="search" placeholder="O que você está procurando?"><button onclick="render()">Buscar</button></div>
+  <button class="admin-link" aria-label="Painel administrativo" title="Painel administrativo" onclick="openAdmin()">⚙</button>
+ </div>
+ <div class="platforms" id="platforms">
+  <button class="platform-btn active" aria-label="Todas as plataformas" title="Todas" onclick="setPlatform('Todos',this)"><span style="font-size:12px;font-weight:bold">TODAS</span></button>
+  <button class="platform-btn" aria-label="Shopee" title="Shopee" onclick="setPlatform('Shopee',this)"><img src="https://cdn.simpleicons.org/shopee/EE4D2D" alt="Shopee"></button>
+  <button class="platform-btn" aria-label="Mercado Livre" title="Mercado Livre" onclick="setPlatform('Mercado Livre',this)"><img src="https://cdn.simpleicons.org/mercadolivre/FFE600" alt="Mercado Livre"></button>
+  <button class="platform-btn" aria-label="AliExpress" title="AliExpress" onclick="setPlatform('AliExpress',this)"><img src="https://cdn.simpleicons.org/aliexpress/FF4747" alt="AliExpress"></button>
+ </div>
+</header>
+
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+<main>
+ <section class="hero"><h2 id="heroTitle">Encontre seu próximo achadinho!</h2><p id="heroDescription">Ofertas selecionadas para você.</p></section>
+ <section class="banner-wrap hidden" id="bannerWrap" aria-label="Banners promocionais">
+  <div class="banner-track" id="bannerTrack"></div>
+  <button class="banner-arrow prev" id="bannerPrev" aria-label="Banner anterior" onclick="moveBanner(-1)">‹</button>
+  <button class="banner-arrow next" id="bannerNext" aria-label="Próximo banner" onclick="moveBanner(1)">›</button>
+  <div class="banner-dots" id="bannerDots"></div>
+ </section>
+ <div class="layout">
+  <aside class="sidebar" id="sidebar">
+   <h3>Explore categorias</h3><div class="category-list" id="categories"><button class="category-btn active" onclick="setCategory('Todas')">Todas</button></div>
+  </aside>
+  <div class="content">
+   <div class="section-title"><h2 id="currentCategoryTitle">Todos os produtos</h2></div>
+   <section id="featuredSection"><div class="section-title"><h2>⭐ Ofertas em destaque</h2></div><div class="grid" id="featured"></div></section>
+   <section><div class="section-title"><h2>🛒 Produtos</h2></div><div class="grid" id="products"></div></section>
+  </div>
+ </div>
+</main>
+
+<footer>
+ <h2 id="footerName">Sombra Cortes</h2><p id="footerDescription">Achadinhos e ofertas selecionadas.</p>
+ <div class="social" id="social"></div>
+ <p>Os produtos são divulgados por meio de links de afiliados.</p>
+ <p>© <span id="year"></span> <span id="copyrightName">Sombra Cortes</span></p>
+</footer>
+
+<div class="overlay" id="adminOverlay">
+ <div class="panel login" id="loginPanel">
+  <div class="row" style="justify-content:space-between"><h2>Painel administrativo</h2><button class="btn light" onclick="closeAdmin()">✕</button></div>
+  <p>Acesso restrito ao administrador.</p><div id="message"></div>
+  <div class="field"><label>E-mail</label><input id="email" type="email" autocomplete="username"></div>
+  <div class="field"><label>Senha</label><input id="password" type="password" autocomplete="current-password"></div>
+  <button class="btn" style="width:100%" onclick="login()">Entrar</button>
+ </div>
+ <div class="panel hidden" id="dashboard">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2>Painel ADM</h2><button class="btn light" onclick="logout()">Sair ✕</button></div>
+  <div class="tabs">
+   <button class="btn" onclick="adminTab('productsTab',this)">Produtos</button>
+   <button class="btn dark" onclick="adminTab('categoriesTab',this)">Categorias</button>
+   <button class="btn dark" onclick="adminTab('bannersTab',this)">Banners</button>
+   <button class="btn dark" onclick="adminTab('settingsTab',this)">Personalização</button>
+  </div>
+  <div id="productsTab">
+   <h3>Cadastro de produtos</h3><input type="hidden" id="editId">
+   <div class="field"><label>Nome do produto</label><input id="pName" placeholder="Nome do produto"></div>
+   <div class="field"><label>Descrição</label><textarea id="pDescription"></textarea></div>
+   <div class="row"><div class="field" style="flex:1"><label>Preço atual (R$)</label><input id="pPrice" type="number" step="0.01"></div><div class="field" style="flex:1"><label>Preço anterior (R$)</label><input id="pOldPrice" type="number" step="0.01"></div></div>
+   <div class="field"><label>Imagem (URL)</label><input id="pImage" placeholder="https://..."></div>
+   <div class="field"><label>Link de afiliado</label><input id="pLink" placeholder="https://..."></div>
+   <div class="row"><div class="field" style="flex:1"><label>Plataforma</label><select id="pPlatform"><option>Shopee</option><option>Mercado Livre</option><option>AliExpress</option></select></div><div class="field" style="flex:1"><label>Categoria</label><select id="pCategory"></select></div></div>
+   <div class="field"><label><input type="checkbox" id="pFeatured" style="width:auto"> Produto em destaque</label></div>
+   <div class="row"><button class="btn" onclick="saveProduct()">Salvar produto</button><button class="btn light" onclick="clearProduct()">Limpar</button></div>
+   <h3>Produtos cadastrados</h3><div id="adminProducts"></div>
+  </div>
+  <div id="categoriesTab" class="hidden">
+   <h3>Gerenciar categorias</h3><div class="field"><label>Nova categoria</label><input id="newCategory" placeholder="Nome da categoria"></div>
+   <button class="btn" onclick="addCategory()">Adicionar categoria</button><div id="adminCategories" style="margin-top:20px"></div>
+  </div>
+  <div id="bannersTab" class="hidden">
+   <h3>Gerenciar banners</h3>
+   <p class="small-note">Cadastre até 3 banners. Use uma imagem horizontal e leve, de preferência WebP. O link é opcional: sem link, o banner aparece apenas como imagem.</p>
+   <input type="hidden" id="bannerEditId">
+   <div class="field"><label>URL da imagem *</label><input id="bImage" placeholder="https://..."></div>
+   <div class="field"><label>Link de destino (opcional)</label><input id="bLink" placeholder="https://..."></div>
+   <div class="row">
+    <div class="field" style="flex:1"><label>Posição</label><select id="bOrder"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+    <div class="field" style="flex:1;justify-content:end"><label><input type="checkbox" id="bActive" checked style="width:auto"> Banner ativo</label></div>
+   </div>
+   <div class="row"><button class="btn" onclick="saveBanner()">Salvar banner</button><button class="btn light" onclick="clearBanner()">Limpar</button></div>
+   <h3>Banners cadastrados</h3><div id="adminBanners"></div>
+  </div>
+  <div id="settingsTab" class="hidden">
+   <h3>Personalizar a vitrine</h3>
+   <div class="field"><label>Nome do canal</label><input id="sName"></div><div class="field"><label>URL da logo</label><input id="sLogo"></div>
+   <div class="field"><label>Descrição do canal</label><input id="sDescription"></div><div class="field"><label>Título principal</label><input id="sHero"></div>
+   <div class="field"><label>Instagram (URL)</label><input id="sInstagram"></div><div class="field"><label>Facebook (URL)</label><input id="sFacebook"></div>
+   <div class="field"><label>TikTok (URL)</label><input id="sTikTok"></div><div class="field"><label>WhatsApp (link completo)</label><input id="sWhatsApp"></div>
+   <button class="btn" onclick="saveSettings()">Salvar personalização</button>
+  </div>
+ </div>
+</div>
+
+<script>
+const SUPABASE_URL='https://zptnqvqwvbshfoidgrci.supabase.co';
+const SUPABASE_KEY='sb_publishable_6wxrNGQaFmxo-tq91lVdXQ_8KOQj156';
+const ADMIN_EMAIL='lojasombra@gmail.com';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let products=[],categories=[],settings={},banners=[],adminBanners=[],platform='Todos',category='Todas',bannerIndex=0,bannerTimer=null;
+const $=id=>document.getElementById(id);
+const money=value=>Number(value||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function validUrl(value){try{const u=new URL(String(value));return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return '';}}
+function message(text){$('message').textContent=text;$('message').style.display='block';}
+function closeMessage(){$('message').style.display='none';}
+async function loadData(){
+ const results=await Promise.all([
+  db.from('produtos').select('*').eq('ativo',true).order('criado_em',{ascending:false}),
+  db.from('categorias').select('*').eq('ativa',true).order('ordem'),
+  db.from('configuracoes').select('*').limit(1),
+  db.from('banners').select('*').eq('ativo',true).order('ordem')
+ ]);
+ if(results.some(r=>r.error)){console.error(results.map(r=>r.error).filter(Boolean));return;}
+ products=results[0].data||[];categories=results[1].data||[];settings=results[2].data?.[0]||{};banners=results[3].data||[];
+ applySettings();render();renderBanners();
+}
+function applySettings(){
+ const name=settings.nome_canal||'Sombra Cortes';
+ $('brandName').textContent=name;$('footerName').textContent=name;$('copyrightName').textContent=name;
+ $('heroDescription').textContent=settings.descricao||'Ofertas e produtos selecionados para você.';
+ $('footerDescription').textContent=settings.descricao||'Achadinhos e ofertas selecionadas.';
+ $('heroTitle').textContent=settings.titulo_principal||'Encontre seu próximo achadinho!';
+ const logo=validUrl(settings.logo_url);$('logo').src=logo||'';$('logo').classList.toggle('hidden',!logo);
+ $('year').textContent=new Date().getFullYear();
+ const social=[['Instagram',settings.instagram],['Facebook',settings.facebook],['TikTok',settings.tiktok],['WhatsApp',settings.whatsapp]];
+ $('social').innerHTML=social.filter(x=>validUrl(x[1])).map(x=>`<a href="${safe(validUrl(x[1]))}" target="_blank" rel="noopener">${x[0]}</a>`).join('');
+}
+function renderCategories(){
+ const all=`<button class="category-btn ${category==='Todas'?'active':''}" onclick="setCategory('Todas')">Todas</button>`;
+ $('categories').innerHTML=all+categories.map(c=>`<button class="category-btn ${category===c.nome?'active':''}" onclick="setCategory('${safe(c.nome)}')">${safe(c.nome)}</button>`).join('');
+ $('pCategory').innerHTML=categories.map(c=>`<option value="${c.id}">${safe(c.nome)}</option>`).join('');
+}
+function card(p){
+ const image=validUrl(p.imagem_url),link=validUrl(p.link_afiliado);
+ const discount=p.preco_anterior>p.preco&&p.preco>0?Math.round((1-p.preco/p.preco_anterior)*100):0;
+ const tags=[];
+ if(discount)tags.push(`<span class="tag">OFERTA -${discount}%</span>`);
+ else if(p.destaque)tags.push('<span class="tag">DESTAQUE</span>');
+ if(p.destaque&&discount)tags.push('<span class="tag secondary">DESTAQUE</span>');
+ return `<article class="card"><div class="photo">${image?`<img src="${safe(image)}" alt="${safe(p.nome)}" loading="lazy">`:'<div style="padding:50px 8px;text-align:center;color:#999">Imagem não disponível</div>'}${tags.join('')}</div>
+ <div class="info"><h3>${safe(p.nome)}</h3>${p.preco_anterior>p.preco?`<div class="old">${money(p.preco_anterior)}</div>`:''}
+ <div class="price">${money(p.preco)}</div><div class="platform">${safe(p.plataforma||'Oferta')}</div>
+ <div class="actions"><button class="buy" onclick="buy('${safe(link)}')">Ver oferta</button><button class="share" aria-label="Compartilhar produto" onclick="shareProduct('${safe(p.nome)}','${safe(link)}')">↗</button></div></div></article>`;
+}
+function render(){
+ renderCategories();
+ const query=$('search').value.toLowerCase().trim();
+ const filtered=products.filter(p=>(platform==='Todos'||p.plataforma===platform)&&(category==='Todas'||categories.find(c=>String(c.id)===String(p.categoria_id))?.nome===category)&&(`${p.nome} ${p.descricao||''}`.toLowerCase().includes(query)));
+ const featured=filtered.filter(p=>p.destaque);
+ $('featuredSection').classList.toggle('hidden',!featured.length);
+ $('featured').innerHTML=featured.map(card).join('');
+ $('products').innerHTML=filtered.length?filtered.map(card).join(''):'<div class="empty">Nenhum produto encontrado.</div>';
+ $('currentCategoryTitle').textContent=category==='Todas'?'Todos os produtos':category;
+}
+function setPlatform(value,button){
+ platform=value;document.querySelectorAll('#platforms button').forEach(b=>b.classList.remove('active'));button.classList.add('active');render();
+}
+function setCategory(value){category=value;render();toggleDrawer(false);}
+function toggleDrawer(force){
+ const sidebar=$('sidebar'),backdrop=$('drawerBackdrop');
+ if(window.innerWidth>750)return;
+ const open=typeof force==='boolean'?force:!sidebar.classList.contains('drawer');
+ sidebar.classList.toggle('drawer',open);backdrop.classList.toggle('show',open);
+}
+function buy(link){if(!link)return alert('Este produto ainda não possui link de compra.');window.open(link,'_blank','noopener');}
+async function shareProduct(name,link){
+ if(!link)return alert('Este produto ainda não possui link de compra.');
+ const data={title:name,text:`Confira esta oferta: ${name}`,url:link};
+ try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(`${name} - ${link}`);alert('Link copiado!');}}
+ catch(e){if(e.name!=='AbortError')alert('Não foi possível compartilhar.');}
+}
+function renderBanners(){
+ const wrap=$('bannerWrap'),track=$('bannerTrack'),dots=$('bannerDots');
+ const valid=banners.filter(b=>validUrl(b.imagem_url)).slice(0,3);
+ if(!valid.length){wrap.classList.add('hidden');track.innerHTML='';stopBannerTimer();return;}
+ wrap.classList.remove('hidden');bannerIndex=Math.min(bannerIndex,valid.length-1);
+ track.innerHTML=valid.map(b=>{
+  const image=validUrl(b.imagem_url),link=validUrl(b.link_url);
+  const content=`<img src="${safe(image)}" alt="Banner promocional" loading="lazy" decoding="async">`;
+  return link?`<a class="banner-slide" href="${safe(link)}" target="_blank" rel="noopener">${content}</a>`:`<div class="banner-slide">${content}</div>`;
+ }).join('');
+ $('bannerPrev').classList.toggle('hidden',valid.length<2);$('bannerNext').classList.toggle('hidden',valid.length<2);
+ dots.innerHTML=valid.map((b,i)=>`<button class="banner-dot ${i===bannerIndex?'active':''}" aria-label="Ir para banner ${i+1}" onclick="goBanner(${i})"></button>`).join('');
+ updateBannerPosition();startBannerTimer(valid.length);
+}
+function updateBannerPosition(){
+ $('bannerTrack').style.transform=`translateX(-${bannerIndex*100}%)`;
+ [...$('bannerDots').children].forEach((dot,i)=>dot.classList.toggle('active',i===bannerIndex));
+}
+function moveBanner(direction){
+ const count=$('bannerTrack').children.length;if(count<2)return;
+ bannerIndex=(bannerIndex+direction+count)%count;updateBannerPosition();startBannerTimer(count);
+}
+function goBanner(index){bannerIndex=index;updateBannerPosition();startBannerTimer($('bannerTrack').children.length);}
+function stopBannerTimer(){if(bannerTimer){clearInterval(bannerTimer);bannerTimer=null;}}
+function startBannerTimer(count){stopBannerTimer();if(count>1)bannerTimer=setInterval(()=>moveBanner(1),5000);}
+function openAdmin(){
+ $('adminOverlay').classList.add('show');closeMessage();
+ db.auth.getSession().then(({data})=>{if(data.session?.user?.email===ADMIN_EMAIL)showDashboard();});
+}
+function closeAdmin(){$('adminOverlay').classList.remove('show');}
+async function showDashboard(){
+ $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');adminTab('productsTab');await loadAdmin();
+}
+function adminTab(tab,button){
+ ['productsTab','categoriesTab','bannersTab','settingsTab'].forEach(id=>$(id).classList.toggle('hidden',id!==tab));
+ document.querySelectorAll('.tabs .btn').forEach(b=>b.classList.add('dark'));if(button)button.classList.remove('dark');
+ if(tab==='bannersTab')loadAdminBanners();
+}
+async function login(){
+ closeMessage();
+ const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ if(error)return message(error.message);
+ if(data.user.email!==ADMIN_EMAIL){await db.auth.signOut();return message('Esta conta não possui autorização administrativa.');}
+ await showDashboard();
+}
+async function logout(){
+ await db.auth.signOut();$('dashboard').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('password').value='';
+}
+async function saveProduct(){
+ const id=$('editId').value,name=$('pName').value.trim(),link=$('pLink').value.trim(),image=$('pImage').value.trim();
+ if(!name)return alert('Informe o nome do produto.');
+ if(!validUrl(link))return alert('Informe um link de afiliado válido.');
+ if(image&&!validUrl(image))return alert('Informe uma URL de imagem válida.');
+ const item={nome:name,descricao:$('pDescription').value,preco:Number($('pPrice').value)||0,preco_anterior:Number($('pOldPrice').value)||0,imagem_url:image,link_afiliado:link,plataforma:$('pPlatform').value,categoria_id:$('pCategory').value?Number($('pCategory').value):null,destaque:$('pFeatured').checked,ativo:true};
+ const result=id?await db.from('produtos').update(item).eq('id',Number(id)):await db.from('produtos').insert(item);
+ if(result.error)return alert('Erro ao salvar: '+result.error.message);
+ alert('Produto salvo com sucesso!');clearProduct();await loadData();await loadAdmin();
+}
+function clearProduct(){['editId','pName','pDescription','pPrice','pOldPrice','pImage','pLink'].forEach(id=>$(id).value='');$('pFeatured').checked=false;}
+function editProduct(id){
+ const p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ $('editId').value=p.id;$('pName').value=p.nome||'';$('pDescription').value=p.descricao||'';$('pPrice').value=p.preco||'';$('pOldPrice').value=p.preco_anterior||'';
+ $('pImage').value=p.imagem_url||'';$('pLink').value=p.link_afiliado||'';$('pPlatform').value=p.plataforma||'Shopee';$('pCategory').value=p.categoria_id||'';$('pFeatured').checked=!!p.destaque;
+ adminTab('productsTab');$('dashboard').scrollTo({top:0,behavior:'smooth'});
+}
+async function deleteProduct(id){
+ if(!confirm('Deseja excluir este produto da vitrine?'))return;
+ const {error}=await db.from('produtos').update({ativo:false}).eq('id',id);if(error)return alert(error.message);
+ await loadData();await loadAdmin();
+}
+async function loadAdmin(){
+ $('adminProducts').innerHTML=products.map(p=>`<div class="admin-product"><img src="${safe(validUrl(p.imagem_url)||'')}" alt=""><div class="grow"><b>${safe(p.nome)}</b><p>${money(p.preco)}</p></div><button class="btn light" onclick="editProduct('${safe(p.id)}')">Editar</button><button class="btn red" onclick="deleteProduct('${safe(p.id)}')">Excluir</button></div>`).join('')||'<p>Nenhum produto cadastrado.</p>';
+ $('adminCategories').innerHTML=categories.map(c=>`<div class="admin-product"><b class="grow">${safe(c.nome)}</b><button class="btn red" onclick="deleteCategory('${safe(c.id)}')">Excluir</button></div>`).join('')||'<p>Nenhuma categoria cadastrada.</p>';
+ $('sName').value=settings.nome_canal||'';$('sLogo').value=settings.logo_url||'';$('sDescription').value=settings.descricao||'';$('sHero').value=settings.titulo_principal||'';
+ $('sInstagram').value=settings.instagram||'';$('sFacebook').value=settings.facebook||'';$('sTikTok').value=settings.tiktok||'';$('sWhatsApp').value=settings.whatsapp||'';
+}
+async function addCategory(){
+ const name=$('newCategory').value.trim();if(!name)return alert('Digite o nome da categoria.');
+ const {error}=await db.from('categorias').insert({nome:name,ativa:true});if(error)return alert(error.message);
+ $('newCategory').value='';await loadData();await loadAdmin();
+}
+async function deleteCategory(id){
+ if(!confirm('Desativar esta categoria?'))return;
+ const {error}=await db.from('categorias').update({ativa:false}).eq('id',id);if(error)return alert(error.message);
+ if(products.some(p=>String(p.categoria_id)===String(id)))alert('Os produtos continuam cadastrados, mas sem esta categoria ativa.');
+ if(category!== 'Todas'&&!categories.some(c=>String(c.id)!==String(id)&&c.nome===category))category='Todas';
+ await loadData();await loadAdmin();
+}
+async function loadAdminBanners(){
+ const {data,error}=await db.from('banners').select('*').order('ordem');
+ if(error){$('adminBanners').innerHTML=`<p>Erro ao carregar banners: ${safe(error.message)}</p>`;return;}
+ adminBanners=data||[];
+ $('adminBanners').innerHTML=adminBanners.map(b=>`<div class="admin-product">
+ <img src="${safe(validUrl(b.imagem_url)||'')}" alt=""><div class="grow"><b>Banner ${b.ordem}</b><p>${b.ativo?'Ativo':'Inativo'}${b.link_url?' • Com link':' • Sem link'}</p></div>
+ <button class="btn light" onclick="editBanner('${safe(b.id)}')">Editar</button><button class="btn red" onclick="deleteBanner('${safe(b.id)}')">Excluir</button></div>`).join('')||'<p>Nenhum banner cadastrado.</p>';
+}
+function clearBanner(){
+ $('bannerEditId').value='';$('bImage').value='';$('bLink').value='';$('bOrder').value='1';$('bActive').checked=true;
+}
+function editBanner(id){
+ const b=adminBanners.find(x=>String(x.id)===String(id));if(!b)return;
+ $('bannerEditId').value=b.id;$('bImage').value=b.imagem_url||'';$('bLink').value=b.link_url||'';$('bOrder').value=String(b.ordem||1);$('bActive').checked=!!b.ativo;
+ $('bImage').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function saveBanner(){
+ const id=$('bannerEditId').value,image=$('bImage').value.trim(),link=$('bLink').value.trim();
+ if(!validUrl(image))return alert('Informe uma URL válida para a imagem.');
+ if(link&&!validUrl(link))return alert('O link de destino precisa ser uma URL válida.');
+ if(!id&&adminBanners.length>=3)return alert('Você já cadastrou 3 banners. Edite ou exclua um antes de adicionar outro.');
+ const item={imagem_url:validUrl(image),link_url:link?validUrl(link):null,ordem:Number($('bOrder').value)||1,ativo:$('bActive').checked};
+ const result=id?await db.from('banners').update(item).eq('id',id):await db.from('banners').insert(item);
+ if(result.error)return alert('Erro ao salvar banner: '+result.error.message);
+ alert('Banner salvo com sucesso!');clearBanner();await loadAdminBanners();await loadData();
+}
+async function deleteBanner(id){
+ if(!confirm('Deseja excluir este banner?'))return;
+ const {error}=await db.from('banners').delete().eq('id',id);if(error)return alert('Erro ao excluir: '+error.message);
+ await loadAdminBanners();await loadData();
+}
+async function saveSettings(){
+ const item={nome_canal:$('sName').value.trim(),logo_url:$('sLogo').value.trim(),descricao:$('sDescription').value.trim(),titulo_principal:$('sHero').value.trim(),instagram:$('sInstagram').value.trim(),facebook:$('sFacebook').value.trim(),tiktok:$('sTikTok').value.trim(),whatsapp:$('sWhatsApp').value.trim()};
+ for(const field of ['logo_url','instagram','facebook','tiktok','whatsapp'])if(item[field]&&!validUrl(item[field]))return alert('URL inválida no campo '+field);
+ const result=settings.id?await db.from('configuracoes').update(item).eq('id',settings.id):await db.from('configuracoes').insert(item);
+ if(result.error)return alert('Erro ao salvar: '+result.error.message);
+ alert('Personalização salva!');await loadData();
+}
+$('search').addEventListener('input',render);
+db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){$('dashboard').classList.add('hidden');$('loginPanel').classList.remove('hidden');}});
+window.addEventListener('resize',()=>{if(window.innerWidth>750)toggleDrawer(false);});
+loadData();
+</script>
+</body>
+</html>
