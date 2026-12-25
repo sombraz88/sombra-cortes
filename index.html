@@ -95,6 +95,12 @@ footer p{font-size:12px;color:#bbb}
 .drawer-backdrop{display:none}
 .small-note{font-size:12px;color:#777;line-height:1.45}
 
+/* UPLOAD DE IMAGENS */
+.image-upload{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.image-upload input[type=file]{padding:10px;border:1px dashed #ccc;border-radius:7px;background:#fafafa;width:100%}
+.image-preview{display:none;max-width:180px;max-height:130px;object-fit:contain;padding:5px;border:1px solid #eee;border-radius:7px;background:#f8f8f8}
+.image-preview.show{display:block}
+
 @media(max-width:900px){
 .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .photo{height:165px}
@@ -136,10 +142,8 @@ main{margin:12px auto;padding:0 10px}
 </head>
 
 <body>
-
 <header>
 <div class="top">ACHADINHOS • OFERTAS • PRODUTOS SELECIONADOS</div>
-
 <div class="head">
 <button class="menu-toggle" aria-label="Abrir categorias" onclick="toggleDrawer()">☰</button>
 <div class="brand">
@@ -152,7 +156,6 @@ main{margin:12px auto;padding:0 10px}
 </div>
 <button class="admin-link" aria-label="Painel administrativo" title="Painel administrativo" onclick="openAdmin()">⚙</button>
 </div>
-
 <div class="platforms" id="platforms">
 <button class="platform-btn active" onclick="setPlatform('Todos',this)">
 <span class="platform-fallback">ALL</span><span>TODAS</span>
@@ -163,7 +166,6 @@ main{margin:12px auto;padding:0 10px}
 <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
 
 <main>
-
 <section class="banner-wrap hidden" id="bannerWrap" aria-label="Banners promocionais">
 <div class="banner-track" id="bannerTrack"></div>
 <button class="banner-arrow prev" id="bannerPrev" aria-label="Banner anterior" onclick="moveBanner(-1)">‹</button>
@@ -176,7 +178,6 @@ main{margin:12px auto;padding:0 10px}
 <h3>Explore categorias</h3>
 <div class="category-list" id="categories"></div>
 </aside>
-
 <div class="content">
 <div class="section-title"><h2 id="currentCategoryTitle">Todos os produtos</h2></div>
 <section id="featuredSection">
@@ -200,7 +201,6 @@ main{margin:12px auto;padding:0 10px}
 </footer>
 
 <div class="overlay" id="adminOverlay">
-
 <div class="panel login" id="loginPanel">
 <div class="row" style="justify-content:space-between">
 <h2>Painel administrativo</h2>
@@ -224,7 +224,6 @@ main{margin:12px auto;padding:0 10px}
 <h2>Painel ADM</h2>
 <button class="btn light" onclick="logout()">Sair ✕</button>
 </div>
-
 <div class="tabs">
 <button class="btn" onclick="adminTab('productsTab',this)">Produtos</button>
 <button class="btn dark" onclick="adminTab('categoriesTab',this)">Categorias</button>
@@ -236,32 +235,34 @@ main{margin:12px auto;padding:0 10px}
 <div id="productsTab">
 <h3>Cadastro de produtos</h3>
 <input type="hidden" id="editId">
-
 <div class="field"><label>Nome do produto</label><input id="pName" placeholder="Nome do produto"></div>
 <div class="field"><label>Descrição</label><textarea id="pDescription"></textarea></div>
-
 <div class="row">
 <div class="field" style="flex:1"><label>Preço atual (R$)</label><input id="pPrice" type="number" step="0.01"></div>
 <div class="field" style="flex:1"><label>Preço anterior (R$)</label><input id="pOldPrice" type="number" step="0.01"></div>
 </div>
 
-<div class="field"><label>Imagem do produto (URL)</label><input id="pImage" placeholder="https://..."></div>
-<div class="field"><label>Link de afiliado</label><input id="pLink" placeholder="https://..."></div>
+<div class="field">
+<label>Imagem do produto (envie uma foto ou informe uma URL)</label>
+<input id="pImage" placeholder="https://...">
+<div class="image-upload">
+<input id="pImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+<img id="pImagePreview" class="image-preview" alt="Prévia da imagem do produto">
+</div>
+</div>
 
+<div class="field"><label>Link de afiliado</label><input id="pLink" placeholder="https://..."></div>
 <div class="row">
 <div class="field" style="flex:1"><label>Plataforma</label><select id="pPlatform"></select></div>
 <div class="field" style="flex:1"><label>Categoria</label><select id="pCategory"></select></div>
 </div>
-
 <div class="field">
 <label><input type="checkbox" id="pFeatured" style="width:auto"> Produto em destaque</label>
 </div>
-
 <div class="row">
 <button class="btn" onclick="saveProduct()">Salvar produto</button>
 <button class="btn light" onclick="clearProduct()">Limpar</button>
 </div>
-
 <h3>Produtos cadastrados</h3>
 <div id="adminProducts"></div>
 </div>
@@ -275,10 +276,17 @@ main{margin:12px auto;padding:0 10px}
 
 <div id="platformsTab" class="hidden">
 <h3>Gerenciar plataformas</h3>
-<p class="small-note">Cadastre o nome e o endereço público da imagem da logo. A plataforma aparecerá na vitrine quando tiver produtos ativos associados a ela.</p>
+<p class="small-note">Cadastre o nome e a imagem da logo. A plataforma aparecerá na vitrine quando tiver produtos ativos associados a ela.</p>
 <input type="hidden" id="platformEditId">
 <div class="field"><label>Nome da plataforma</label><input id="plName" placeholder="Ex.: Shopee"></div>
-<div class="field"><label>URL da imagem da logo</label><input id="plLogo" placeholder="https://..."></div>
+<div class="field">
+<label>Logo da plataforma (URL ou arquivo)</label>
+<input id="plLogo" placeholder="https://...">
+<div class="image-upload">
+<input id="plLogoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+<img id="plLogoPreview" class="image-preview" alt="Prévia da logo">
+</div>
+</div>
 <div class="row">
 <button class="btn" onclick="savePlatform()">Salvar plataforma</button>
 <button class="btn light" onclick="clearPlatform()">Limpar</button>
@@ -291,7 +299,14 @@ main{margin:12px auto;padding:0 10px}
 <h3>Gerenciar banners</h3>
 <p class="small-note">Cadastre até 3 banners. Use imagem horizontal e leve, de preferência WebP. O link é opcional: sem link, o banner aparece apenas como imagem.</p>
 <input type="hidden" id="bannerEditId">
-<div class="field"><label>URL da imagem *</label><input id="bImage" placeholder="https://..."></div>
+<div class="field">
+<label>Imagem do banner (URL ou arquivo) *</label>
+<input id="bImage" placeholder="https://...">
+<div class="image-upload">
+<input id="bImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+<img id="bImagePreview" class="image-preview" alt="Prévia do banner">
+</div>
+</div>
 <div class="field"><label>Link de destino (opcional)</label><input id="bLink" placeholder="https://..."></div>
 <div class="row">
 <div class="field" style="flex:1">
@@ -313,7 +328,14 @@ main{margin:12px auto;padding:0 10px}
 <div id="settingsTab" class="hidden">
 <h3>Personalizar a vitrine</h3>
 <div class="field"><label>Nome do canal</label><input id="sName"></div>
-<div class="field"><label>URL da logo</label><input id="sLogo"></div>
+<div class="field">
+<label>Logo do canal (URL ou arquivo)</label>
+<input id="sLogo" placeholder="https://...">
+<div class="image-upload">
+<input id="sLogoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+<img id="sLogoPreview" class="image-preview" alt="Prévia da logo do canal">
+</div>
+</div>
 <div class="field"><label>Descrição do canal</label><input id="sDescription"></div>
 <div class="field"><label>Título principal (opcional; não aparece na faixa principal)</label><input id="sHero"></div>
 <div class="field"><label>Instagram (URL)</label><input id="sInstagram"></div>
@@ -322,7 +344,6 @@ main{margin:12px auto;padding:0 10px}
 <div class="field"><label>WhatsApp (link completo)</label><input id="sWhatsApp"></div>
 <button class="btn" onclick="saveSettings()">Salvar personalização</button>
 </div>
-
 </div>
 </div>
 
@@ -333,13 +354,9 @@ main{margin:12px auto;padding:0 10px}
 
 const SUPABASE_URL = 'https://zptnqvqwvbshfoidgrci.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_6wxrNGQaFmxo-tq91lVdXQ_8KOQj156';
-
 const ADMIN_EMAIL = 'lojasombra@gmail.com';
 
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let products=[];
 let categories=[];
@@ -389,6 +406,112 @@ function closeMessage(){
 }
 
 /* =====================================
+   UPLOAD DE IMAGENS - SUPABASE STORAGE
+===================================== */
+
+async function uploadImage(file,folder){
+
+ if(!file)return '';
+
+ const allowedTypes=[
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif'
+ ];
+
+ if(!allowedTypes.includes(file.type)){
+  throw new Error('Formato não permitido. Use JPG, PNG, WebP ou GIF.');
+ }
+
+ if(file.size>8*1024*1024){
+  throw new Error('A imagem deve ter no máximo 8 MB.');
+ }
+
+ const extensions={
+  'image/jpeg':'jpg',
+  'image/png':'png',
+  'image/webp':'webp',
+  'image/gif':'gif'
+ };
+
+ const extension=extensions[file.type];
+ const uniqueId=crypto.randomUUID
+  ?crypto.randomUUID()
+  :Date.now()+'-'+Math.random().toString(36).slice(2);
+
+ const path=folder+'/'+uniqueId+'.'+extension;
+
+ const {error}=await db.storage
+  .from('midia-vitrine')
+  .upload(path,file,{
+   cacheControl:'3600',
+   upsert:false,
+   contentType:file.type
+  });
+
+ if(error){
+  throw new Error('Falha no envio da imagem: '+error.message);
+ }
+
+ const {data}=db.storage
+  .from('midia-vitrine')
+  .getPublicUrl(path);
+
+ if(!data?.publicUrl){
+  throw new Error('Não foi possível obter o endereço da imagem.');
+ }
+
+ return data.publicUrl;
+}
+
+function setImagePreview(previewId,url){
+
+ const preview=$(previewId);
+ if(!preview)return;
+
+ const valid=validUrl(url);
+ preview.src=valid||'';
+ preview.classList.toggle('show',!!valid);
+}
+
+function setupImagePreview(inputId,urlId,previewId){
+
+ $(inputId).addEventListener('change',event=>{
+
+  const file=event.target.files?.[0];
+
+  if(!file){
+   setImagePreview(previewId,$(urlId).value);
+   return;
+  }
+
+  if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){
+   alert('Formato não permitido. Use JPG, PNG, WebP ou GIF.');
+   event.target.value='';
+   setImagePreview(previewId,$(urlId).value);
+   return;
+  }
+
+  if(file.size>8*1024*1024){
+   alert('A imagem deve ter no máximo 8 MB.');
+   event.target.value='';
+   setImagePreview(previewId,$(urlId).value);
+   return;
+  }
+
+  const temporaryUrl=URL.createObjectURL(file);
+  setImagePreview(previewId,temporaryUrl);
+ });
+
+ $(urlId).addEventListener('input',()=>{
+  if(!$(inputId).files.length){
+   setImagePreview(previewId,$(urlId).value);
+  }
+ });
+}
+
+/* =====================================
    CARREGAMENTO DOS DADOS
 ===================================== */
 
@@ -433,14 +556,12 @@ function applySettings(){
  $('brandName').textContent=name;
  $('footerName').textContent=name;
  $('copyrightName').textContent=name;
-
  $('footerDescription').textContent=settings.descricao||'Achadinhos e ofertas selecionadas.';
 
  const logo=validUrl(settings.logo_url);
 
  $('logo').src=logo||'';
  $('logo').classList.toggle('hidden',!logo);
-
  $('year').textContent=new Date().getFullYear();
 
  const social=[
@@ -475,7 +596,6 @@ function renderPlatformBar(){
  </button>`;
 
  html+=available.map(pl=>platformButton(pl)).join('');
-
  $('platforms').innerHTML=html;
 
  if(platform!=='Todos'&&!available.some(p=>p.nome===platform)){
@@ -485,10 +605,7 @@ function renderPlatformBar(){
  const buttons=[...$('platforms').querySelectorAll('button')];
 
  buttons.forEach((b,i)=>{
-  b.classList.toggle(
-   'active',
-   i===0?platform==='Todos':available[i-1]?.nome===platform
-  );
+  b.classList.toggle('active',i===0?platform==='Todos':available[i-1]?.nome===platform);
  });
 }
 
@@ -530,9 +647,7 @@ function renderCategories(){
 }
 
 function setCategoryById(id){
-
  const c=categories.find(x=>String(x.id)===String(id));
-
  if(c)setCategory(c.nome);
 }
 
@@ -570,22 +685,14 @@ function card(p){
    }
    ${tags.join('')}
   </div>
-
   <div class="info">
    <h3>${safe(p.nome)}</h3>
-
-   ${p.preco_anterior>p.preco
-    ?`<div class="old">${money(p.preco_anterior)}</div>`
-    :''
-   }
-
+   ${p.preco_anterior>p.preco?`<div class="old">${money(p.preco_anterior)}</div>`:''}
    <div class="price">${money(p.preco)}</div>
    <div class="platform">${safe(p.plataforma||'Oferta')}</div>
-
    <div class="actions">
     <button class="buy" onclick="buy('${safe(link)}')">Ver oferta</button>
-    <button class="share" aria-label="Compartilhar produto"
-    onclick="shareProduct('${safe(p.nome)}','${safe(link)}')">↗</button>
+    <button class="share" aria-label="Compartilhar produto" onclick="shareProduct('${safe(p.nome)}','${safe(link)}')">↗</button>
    </div>
   </div>
  </article>`;
@@ -599,41 +706,28 @@ function render(){
 
  const filtered=products.filter(p=>
   (platform==='Todos'||p.plataforma===platform)&&
-  (category==='Todas'||
-   categories.find(c=>String(c.id)===String(p.categoria_id))?.nome===category
-  )&&
+  (category==='Todas'||categories.find(c=>String(c.id)===String(p.categoria_id))?.nome===category)&&
   (`${p.nome} ${p.descricao||''}`.toLowerCase().includes(query))
  );
 
  const featured=filtered.filter(p=>p.destaque);
 
  $('featuredSection').classList.toggle('hidden',!featured.length);
-
  $('featured').innerHTML=featured.map(card).join('');
-
- $('products').innerHTML=filtered.length
- ?filtered.map(card).join('')
- :'<div class="empty">Nenhum produto encontrado.</div>';
-
- $('currentCategoryTitle').textContent=
- category==='Todas'?'Todos os produtos':category;
+ $('products').innerHTML=filtered.length?filtered.map(card).join(''):'<div class="empty">Nenhum produto encontrado.</div>';
+ $('currentCategoryTitle').textContent=category==='Todas'?'Todos os produtos':category;
 }
 
 function setPlatform(value,button){
 
  platform=value;
 
- document.querySelectorAll('#platforms button').forEach(b=>
-  b.classList.remove('active')
- );
-
+ document.querySelectorAll('#platforms button').forEach(b=>b.classList.remove('active'));
  button.classList.add('active');
-
  render();
 }
 
 function setCategory(value){
-
  category=value;
  render();
  toggleDrawer(false);
@@ -646,9 +740,7 @@ function toggleDrawer(force){
 
  if(window.innerWidth>750)return;
 
- const open=typeof force==='boolean'
- ?force
- :!sidebar.classList.contains('drawer');
+ const open=typeof force==='boolean'?force:!sidebar.classList.contains('drawer');
 
  sidebar.classList.toggle('drawer',open);
  backdrop.classList.toggle('show',open);
@@ -659,9 +751,7 @@ function toggleDrawer(force){
 ===================================== */
 
 function buy(link){
-
  if(!link)return alert('Este produto ainda não possui link de compra.');
-
  window.open(link,'_blank','noopener');
 }
 
@@ -670,23 +760,14 @@ async function shareProduct(name,link){
  if(!link)return alert('Este produto ainda não possui link de compra.');
 
  try{
-
   if(navigator.share){
-   await navigator.share({
-    title:name,
-    text:`Confira esta oferta: ${name}`,
-    url:link
-   });
+   await navigator.share({title:name,text:`Confira esta oferta: ${name}`,url:link});
   }else{
    await navigator.clipboard.writeText(`${name} - ${link}`);
    alert('Link copiado!');
   }
-
  }catch(e){
-
-  if(e.name!=='AbortError'){
-   alert('Não foi possível compartilhar.');
-  }
+  if(e.name!=='AbortError')alert('Não foi possível compartilhar.');
  }
 }
 
@@ -700,12 +781,9 @@ function renderBanners(){
  const track=$('bannerTrack');
  const dots=$('bannerDots');
 
- const valid=banners
-  .filter(b=>validUrl(b.imagem_url))
-  .slice(0,3);
+ const valid=banners.filter(b=>validUrl(b.imagem_url)).slice(0,3);
 
  if(!valid.length){
-
   wrap.classList.add('hidden');
   track.innerHTML='';
   stopBannerTimer();
@@ -713,17 +791,13 @@ function renderBanners(){
  }
 
  wrap.classList.remove('hidden');
-
  bannerIndex=Math.min(bannerIndex,valid.length-1);
 
  track.innerHTML=valid.map(b=>{
 
   const image=validUrl(b.imagem_url);
   const link=validUrl(b.link_url);
-
-  const content=`
-  <img src="${safe(image)}" alt="Banner promocional"
-  loading="lazy" decoding="async">`;
+  const content=`<img src="${safe(image)}" alt="Banner promocional" loading="lazy" decoding="async">`;
 
   return link
   ?`<a class="banner-slide" href="${safe(link)}" target="_blank" rel="noopener">${content}</a>`
@@ -735,9 +809,7 @@ function renderBanners(){
  $('bannerNext').classList.toggle('hidden',valid.length<2);
 
  dots.innerHTML=valid.map((b,i)=>`
- <button class="banner-dot ${i===bannerIndex?'active':''}"
- aria-label="Ir para banner ${i+1}"
- onclick="goBanner(${i})"></button>
+ <button class="banner-dot ${i===bannerIndex?'active':''}" aria-label="Ir para banner ${i+1}" onclick="goBanner(${i})"></button>
  `).join('');
 
  updateBannerPosition();
@@ -745,37 +817,27 @@ function renderBanners(){
 }
 
 function updateBannerPosition(){
-
- $('bannerTrack').style.transform=
- `translateX(-${bannerIndex*100}%)`;
-
- [...$('bannerDots').children].forEach((dot,i)=>
-  dot.classList.toggle('active',i===bannerIndex)
- );
+ $('bannerTrack').style.transform=`translateX(-${bannerIndex*100}%)`;
+ [...$('bannerDots').children].forEach((dot,i)=>dot.classList.toggle('active',i===bannerIndex));
 }
 
 function moveBanner(direction){
 
  const count=$('bannerTrack').children.length;
-
  if(count<2)return;
 
  bannerIndex=(bannerIndex+direction+count)%count;
-
  updateBannerPosition();
  startBannerTimer(count);
 }
 
 function goBanner(index){
-
  bannerIndex=index;
-
  updateBannerPosition();
  startBannerTimer($('bannerTrack').children.length);
 }
 
 function stopBannerTimer(){
-
  if(bannerTimer){
   clearInterval(bannerTimer);
   bannerTimer=null;
@@ -783,12 +845,8 @@ function stopBannerTimer(){
 }
 
 function startBannerTimer(count){
-
  stopBannerTimer();
-
- if(count>1){
-  bannerTimer=setInterval(()=>moveBanner(1),5000);
- }
+ if(count>1)bannerTimer=setInterval(()=>moveBanner(1),5000);
 }
 
 /* =====================================
@@ -801,20 +859,15 @@ function openAdmin(){
  closeMessage();
 
  db.auth.getSession().then(({data,error})=>{
-
   if(error){
    console.error(error);
    return;
   }
-
-  if(data.session?.user?.email===ADMIN_EMAIL){
-   showDashboard();
-  }
+  if(data.session?.user?.email===ADMIN_EMAIL)showDashboard();
  });
 }
 
 function closeAdmin(){
-
  $('adminOverlay').classList.remove('show');
 }
 
@@ -824,26 +877,16 @@ async function showDashboard(){
  $('dashboard').classList.remove('hidden');
 
  adminTab('productsTab');
-
  await loadAdmin();
 }
 
 function adminTab(tab,button){
 
- [
-  'productsTab',
-  'categoriesTab',
-  'platformsTab',
-  'bannersTab',
-  'settingsTab'
- ].forEach(id=>
+ ['productsTab','categoriesTab','platformsTab','bannersTab','settingsTab'].forEach(id=>
   $(id).classList.toggle('hidden',id!==tab)
  );
 
- document.querySelectorAll('.tabs .btn').forEach(b=>
-  b.classList.add('dark')
- );
-
+ document.querySelectorAll('.tabs .btn').forEach(b=>b.classList.add('dark'));
  if(button)button.classList.remove('dark');
 
  if(tab==='bannersTab')loadAdminBanners();
@@ -862,9 +905,7 @@ async function login(){
  if(error)return message(error.message);
 
  if(data.user.email!==ADMIN_EMAIL){
-
   await db.auth.signOut();
-
   return message('Esta conta não possui autorização administrativa.');
  }
 
@@ -889,62 +930,62 @@ async function saveProduct(){
  const id=$('editId').value;
  const name=$('pName').value.trim();
  const link=$('pLink').value.trim();
- const image=$('pImage').value.trim();
  const pl=$('pPlatform').value;
+ const file=$('pImageFile').files[0];
 
  if(!name)return alert('Informe o nome do produto.');
  if(!pl)return alert('Cadastre ou selecione uma plataforma.');
  if(!validUrl(link))return alert('Informe um link de afiliado válido.');
- if(image&&!validUrl(image))return alert('Informe uma URL de imagem válida.');
 
- const item={
-  nome:name,
-  descricao:$('pDescription').value,
-  preco:Number($('pPrice').value)||0,
-  preco_anterior:Number($('pOldPrice').value)||0,
-  imagem_url:image,
-  link_afiliado:link,
-  plataforma:pl,
-  categoria_id:$('pCategory').value?Number($('pCategory').value):null,
-  destaque:$('pFeatured').checked,
-  ativo:true
- };
+ try{
 
- const result=id
- ?await db.from('produtos').update(item).eq('id',Number(id))
- :await db.from('produtos').insert(item);
+  let image=$('pImage').value.trim();
 
- if(result.error){
-  return alert('Erro ao salvar: '+result.error.message);
+  if(file)image=await uploadImage(file,'produtos');
+
+  if(image&&!validUrl(image))return alert('Informe uma URL de imagem válida.');
+
+  const item={
+   nome:name,
+   descricao:$('pDescription').value,
+   preco:Number($('pPrice').value)||0,
+   preco_anterior:Number($('pOldPrice').value)||0,
+   imagem_url:image,
+   link_afiliado:link,
+   plataforma:pl,
+   categoria_id:$('pCategory').value?Number($('pCategory').value):null,
+   destaque:$('pFeatured').checked,
+   ativo:true
+  };
+
+  const result=id
+  ?await db.from('produtos').update(item).eq('id',Number(id))
+  :await db.from('produtos').insert(item);
+
+  if(result.error)return alert('Erro ao salvar: '+result.error.message);
+
+  alert('Produto salvo com sucesso!');
+  clearProduct();
+  await loadData();
+  await loadAdmin();
+
+ }catch(error){
+  alert(error.message);
  }
-
- alert('Produto salvo com sucesso!');
-
- clearProduct();
-
- await loadData();
- await loadAdmin();
 }
 
 function clearProduct(){
 
- [
-  'editId',
-  'pName',
-  'pDescription',
-  'pPrice',
-  'pOldPrice',
-  'pImage',
-  'pLink'
- ].forEach(id=>$(id).value='');
+ ['editId','pName','pDescription','pPrice','pOldPrice','pImage','pLink'].forEach(id=>$(id).value='');
 
+ $('pImageFile').value='';
+ setImagePreview('pImagePreview','');
  $('pFeatured').checked=false;
 }
 
 function editProduct(id){
 
  const p=products.find(x=>String(x.id)===String(id));
-
  if(!p)return;
 
  $('editId').value=p.id;
@@ -953,27 +994,22 @@ function editProduct(id){
  $('pPrice').value=p.preco||'';
  $('pOldPrice').value=p.preco_anterior||'';
  $('pImage').value=p.imagem_url||'';
+ $('pImageFile').value='';
+ setImagePreview('pImagePreview',p.imagem_url||'');
  $('pLink').value=p.link_afiliado||'';
  $('pPlatform').value=p.plataforma||'';
  $('pCategory').value=p.categoria_id||'';
  $('pFeatured').checked=!!p.destaque;
 
  adminTab('productsTab');
-
- $('dashboard').scrollTo({
-  top:0,
-  behavior:'smooth'
- });
+ $('dashboard').scrollTo({top:0,behavior:'smooth'});
 }
 
 async function deleteProduct(id){
 
  if(!confirm('Deseja excluir este produto da vitrine?'))return;
 
- const {error}=await db.from('produtos')
-  .update({ativo:false})
-  .eq('id',id);
-
+ const {error}=await db.from('produtos').update({ativo:false}).eq('id',id);
  if(error)return alert(error.message);
 
  await loadData();
@@ -1003,6 +1039,8 @@ async function loadAdmin(){
 
  $('sName').value=settings.nome_canal||'';
  $('sLogo').value=settings.logo_url||'';
+ $('sLogoFile').value='';
+ setImagePreview('sLogoPreview',settings.logo_url||'');
  $('sDescription').value=settings.descricao||'';
  $('sHero').value=settings.titulo_principal||'';
  $('sInstagram').value=settings.instagram||'';
@@ -1020,18 +1058,12 @@ async function loadAdmin(){
 async function addCategory(){
 
  const name=$('newCategory').value.trim();
-
  if(!name)return alert('Digite o nome da categoria.');
 
- const {error}=await db.from('categorias').insert({
-  nome:name,
-  ativa:true
- });
-
+ const {error}=await db.from('categorias').insert({nome:name,ativa:true});
  if(error)return alert(error.message);
 
  $('newCategory').value='';
-
  await loadData();
  await loadAdmin();
 }
@@ -1040,15 +1072,10 @@ async function deleteCategory(id){
 
  if(!confirm('Desativar esta categoria?'))return;
 
- const {error}=await db.from('categorias')
-  .update({ativa:false})
-  .eq('id',id);
-
+ const {error}=await db.from('categorias').update({ativa:false}).eq('id',id);
  if(error)return alert(error.message);
 
- if(category!=='Todas'&&!categories.some(c=>
-  String(c.id)!==String(id)&&c.nome===category
- )){
+ if(category!=='Todas'&&!categories.some(c=>String(c.id)!==String(id)&&c.nome===category)){
   category='Todas';
  }
 
@@ -1078,13 +1105,10 @@ function renderPlatformSelect(){
 
 async function loadAdminPlatforms(){
 
- const {data,error}=await db.from('plataformas')
-  .select('*')
-  .order('ordem');
+ const {data,error}=await db.from('plataformas').select('*').order('ordem');
 
  if(error){
-  $('adminPlatforms').innerHTML=
-  `<p>Erro ao carregar plataformas: ${safe(error.message)}</p>`;
+  $('adminPlatforms').innerHTML=`<p>Erro ao carregar plataformas: ${safe(error.message)}</p>`;
   return;
  }
 
@@ -1092,15 +1116,11 @@ async function loadAdminPlatforms(){
 
  $('adminPlatforms').innerHTML=adminPlatforms.map(p=>`
  <div class="admin-product">
-  <img src="${safe(validUrl(p.logo_url)||'')}" alt=""
-  onerror="this.style.visibility='hidden'">
-
+  <img src="${safe(validUrl(p.logo_url)||'')}" alt="" onerror="this.style.visibility='hidden'">
   <div class="grow">
    <b>${safe(p.nome)}</b>
-   <p>${p.ativa?'Ativa':'Inativa'} •
-   ${products.filter(x=>x.plataforma===p.nome).length} produto(s) ativo(s)</p>
+   <p>${p.ativa?'Ativa':'Inativa'} • ${products.filter(x=>x.plataforma===p.nome).length} produto(s) ativo(s)</p>
   </div>
-
   <button class="btn light" onclick="editPlatform('${safe(p.id)}')">Editar</button>
   <button class="btn red" onclick="deletePlatform('${safe(p.id)}')">Remover</button>
  </div>
@@ -1112,111 +1132,97 @@ function clearPlatform(){
  $('platformEditId').value='';
  $('plName').value='';
  $('plLogo').value='';
+ $('plLogoFile').value='';
+ setImagePreview('plLogoPreview','');
 }
 
 function editPlatform(id){
 
  const p=adminPlatforms.find(x=>String(x.id)===String(id));
-
  if(!p)return;
 
  $('platformEditId').value=p.id;
  $('plName').value=p.nome||'';
  $('plLogo').value=p.logo_url||'';
+ $('plLogoFile').value='';
+ setImagePreview('plLogoPreview',p.logo_url||'');
 
- $('plName').scrollIntoView({
-  behavior:'smooth',
-  block:'center'
- });
+ $('plName').scrollIntoView({behavior:'smooth',block:'center'});
 }
 
 async function savePlatform(){
 
  const id=$('platformEditId').value;
  const name=$('plName').value.trim();
- const logo=$('plLogo').value.trim();
+ const file=$('plLogoFile').files[0];
 
  if(!name)return alert('Informe o nome da plataforma.');
 
- if(logo&&!validUrl(logo)){
-  return alert('Informe uma URL válida para a logo.');
- }
+ try{
 
- const old=id
- ?adminPlatforms.find(p=>String(p.id)===String(id))
- :null;
+  let logo=$('plLogo').value.trim();
+  if(file)logo=await uploadImage(file,'plataformas');
 
- const item={
-  nome:name,
-  logo_url:logo||null,
-  ativa:true,
-  ordem:old?.ordem??(adminPlatforms.length+1)
- };
+  if(logo&&!validUrl(logo))return alert('Informe uma URL válida para a logo.');
 
- const result=id
- ?await db.from('plataformas').update(item).eq('id',id)
- :await db.from('plataformas').insert(item);
+  const old=id?adminPlatforms.find(p=>String(p.id)===String(id)):null;
 
- if(result.error){
-  return alert('Erro ao salvar plataforma: '+result.error.message);
- }
+  const item={
+   nome:name,
+   logo_url:logo||null,
+   ativa:true,
+   ordem:old?.ordem??(adminPlatforms.length+1)
+  };
 
- if(old&&old.nome!==name){
+  const result=id
+  ?await db.from('plataformas').update(item).eq('id',id)
+  :await db.from('plataformas').insert(item);
 
-  const {error:moveError}=await db.from('produtos')
-   .update({plataforma:name})
-   .eq('plataforma',old.nome);
+  if(result.error)return alert('Erro ao salvar plataforma: '+result.error.message);
 
-  if(moveError){
-   return alert('Plataforma salva, mas não foi possível atualizar o nome nos produtos: '+moveError.message);
+  if(old&&old.nome!==name){
+
+   const {error:moveError}=await db.from('produtos').update({plataforma:name}).eq('plataforma',old.nome);
+
+   if(moveError){
+    return alert('Plataforma salva, mas não foi possível atualizar o nome nos produtos: '+moveError.message);
+   }
   }
+
+  alert('Plataforma salva com sucesso!');
+  clearPlatform();
+
+  await loadData();
+  await loadAdmin();
+  await loadAdminPlatforms();
+
+ }catch(error){
+  alert(error.message);
  }
-
- alert('Plataforma salva com sucesso!');
-
- clearPlatform();
-
- await loadData();
- await loadAdmin();
- await loadAdminPlatforms();
 }
 
 async function deletePlatform(id){
 
  const p=adminPlatforms.find(x=>String(x.id)===String(id));
-
  if(!p)return;
 
- const {count,error:countError}=await db.from('produtos')
-  .select('id',{count:'exact',head:true})
-  .eq('plataforma',p.nome);
+ const {count,error:countError}=await db.from('produtos').select('id',{count:'exact',head:true}).eq('plataforma',p.nome);
 
- if(countError){
-  return alert('Não foi possível verificar os produtos vinculados: '+countError.message);
- }
+ if(countError)return alert('Não foi possível verificar os produtos vinculados: '+countError.message);
 
  const total=count||0;
 
- if(!confirm(
-  `ATENÇÃO: remover "${p.nome}" também excluirá definitivamente ${total} produto(s) vinculado(s), incluindo os inativos. Essa ação não pode ser desfeita. Deseja continuar?`
- ))return;
+ if(!confirm(`ATENÇÃO: remover "${p.nome}" também excluirá definitivamente ${total} produto(s) vinculado(s), incluindo os inativos. Essa ação não pode ser desfeita. Deseja continuar?`))return;
 
- const {data,error}=await db.rpc('excluir_plataforma',{
-  p_id:Number(id)
- });
+ const {data,error}=await db.rpc('excluir_plataforma',{p_id:Number(id)});
 
- if(error){
-  return alert('Não foi possível remover a plataforma. Confira se executou o SQL de configuração no Supabase. Detalhe: '+error.message);
- }
+ if(error)return alert('Não foi possível remover a plataforma. Confira se executou o SQL de configuração no Supabase. Detalhe: '+error.message);
 
  alert(`Plataforma removida. ${Number(data)||0} produto(s) vinculado(s) excluído(s).`);
 
- if(platform===p.nome){
-  platform='Todos';
- }
+ if(platform===p.nome)platform='Todos';
 
  clearPlatform();
-
  await loadData();
  await loadAdmin();
  await loadAdminPlatforms();
@@ -1228,13 +1234,10 @@ async function deletePlatform(id){
 
 async function loadAdminBanners(){
 
- const {data,error}=await db.from('banners')
-  .select('*')
-  .order('ordem');
+ const {data,error}=await db.from('banners').select('*').order('ordem');
 
  if(error){
-  $('adminBanners').innerHTML=
-  `<p>Erro ao carregar banners: ${safe(error.message)}</p>`;
+  $('adminBanners').innerHTML=`<p>Erro ao carregar banners: ${safe(error.message)}</p>`;
   return;
  }
 
@@ -1257,6 +1260,8 @@ function clearBanner(){
 
  $('bannerEditId').value='';
  $('bImage').value='';
+ $('bImageFile').value='';
+ setImagePreview('bImagePreview','');
  $('bLink').value='';
  $('bOrder').value='1';
  $('bActive').checked=true;
@@ -1265,70 +1270,65 @@ function clearBanner(){
 function editBanner(id){
 
  const b=adminBanners.find(x=>String(x.id)===String(id));
-
  if(!b)return;
 
  $('bannerEditId').value=b.id;
  $('bImage').value=b.imagem_url||'';
+ $('bImageFile').value='';
+ setImagePreview('bImagePreview',b.imagem_url||'');
  $('bLink').value=b.link_url||'';
  $('bOrder').value=String(b.ordem||1);
  $('bActive').checked=!!b.ativo;
 
- $('bImage').scrollIntoView({
-  behavior:'smooth',
-  block:'center'
- });
+ $('bImage').scrollIntoView({behavior:'smooth',block:'center'});
 }
 
 async function saveBanner(){
 
  const id=$('bannerEditId').value;
- const image=$('bImage').value.trim();
+ const file=$('bImageFile').files[0];
  const link=$('bLink').value.trim();
 
- if(!validUrl(image)){
-  return alert('Informe uma URL válida para a imagem.');
+ if(link&&!validUrl(link))return alert('O link de destino precisa ser uma URL válida.');
+
+ if(!id&&adminBanners.length>=3)return alert('Você já cadastrou 3 banners. Edite ou exclua um antes de adicionar outro.');
+
+ try{
+
+  let image=$('bImage').value.trim();
+  if(file)image=await uploadImage(file,'banners');
+
+  if(!validUrl(image))return alert('Envie uma imagem ou informe uma URL válida.');
+
+  const item={
+   imagem_url:validUrl(image),
+   link_url:link?validUrl(link):null,
+   ordem:Number($('bOrder').value)||1,
+   ativo:$('bActive').checked
+  };
+
+  const result=id
+  ?await db.from('banners').update(item).eq('id',id)
+  :await db.from('banners').insert(item);
+
+  if(result.error)return alert('Erro ao salvar banner: '+result.error.message);
+
+  alert('Banner salvo com sucesso!');
+  clearBanner();
+
+  await loadAdminBanners();
+  await loadData();
+
+ }catch(error){
+  alert(error.message);
  }
-
- if(link&&!validUrl(link)){
-  return alert('O link de destino precisa ser uma URL válida.');
- }
-
- if(!id&&adminBanners.length>=3){
-  return alert('Você já cadastrou 3 banners. Edite ou exclua um antes de adicionar outro.');
- }
-
- const item={
-  imagem_url:validUrl(image),
-  link_url:link?validUrl(link):null,
-  ordem:Number($('bOrder').value)||1,
-  ativo:$('bActive').checked
- };
-
- const result=id
- ?await db.from('banners').update(item).eq('id',id)
- :await db.from('banners').insert(item);
-
- if(result.error){
-  return alert('Erro ao salvar banner: '+result.error.message);
- }
-
- alert('Banner salvo com sucesso!');
-
- clearBanner();
-
- await loadAdminBanners();
- await loadData();
 }
 
 async function deleteBanner(id){
 
  if(!confirm('Deseja excluir este banner?'))return;
 
- const {error}=await db.from('banners')
-  .delete()
-  .eq('id',id);
-
+ const {error}=await db.from('banners').delete().eq('id',id);
  if(error)return alert('Erro ao excluir: '+error.message);
 
  await loadAdminBanners();
@@ -1341,68 +1341,71 @@ async function deleteBanner(id){
 
 async function saveSettings(){
 
- const item={
-  nome_canal:$('sName').value.trim(),
-  logo_url:$('sLogo').value.trim(),
-  descricao:$('sDescription').value.trim(),
-  titulo_principal:$('sHero').value.trim(),
-  instagram:$('sInstagram').value.trim(),
-  facebook:$('sFacebook').value.trim(),
-  tiktok:$('sTikTok').value.trim(),
-  whatsapp:$('sWhatsApp').value.trim()
- };
+ try{
 
- for(const field of [
-  'logo_url',
-  'instagram',
-  'facebook',
-  'tiktok',
-  'whatsapp'
- ]){
-  if(item[field]&&!validUrl(item[field])){
-   return alert('URL inválida no campo '+field);
+  let logo=$('sLogo').value.trim();
+  const file=$('sLogoFile').files[0];
+
+  if(file)logo=await uploadImage(file,'logos');
+
+  const item={
+   nome_canal:$('sName').value.trim(),
+   logo_url:logo,
+   descricao:$('sDescription').value.trim(),
+   titulo_principal:$('sHero').value.trim(),
+   instagram:$('sInstagram').value.trim(),
+   facebook:$('sFacebook').value.trim(),
+   tiktok:$('sTikTok').value.trim(),
+   whatsapp:$('sWhatsApp').value.trim()
+  };
+
+  for(const field of ['logo_url','instagram','facebook','tiktok','whatsapp']){
+   if(item[field]&&!validUrl(item[field]))return alert('URL inválida no campo '+field);
   }
+
+  const result=settings.id
+  ?await db.from('configuracoes').update(item).eq('id',settings.id)
+  :await db.from('configuracoes').insert(item);
+
+  if(result.error)return alert('Erro ao salvar: '+result.error.message);
+
+  alert('Personalização salva!');
+  $('sLogoFile').value='';
+
+  await loadData();
+  await loadAdmin();
+
+ }catch(error){
+  alert(error.message);
  }
-
- const result=settings.id
- ?await db.from('configuracoes').update(item).eq('id',settings.id)
- :await db.from('configuracoes').insert(item);
-
- if(result.error){
-  return alert('Erro ao salvar: '+result.error.message);
- }
-
- alert('Personalização salva!');
-
- await loadData();
 }
 
 /* =====================================
    INICIALIZAÇÃO
 ===================================== */
 
+setupImagePreview('pImageFile','pImage','pImagePreview');
+setupImagePreview('plLogoFile','plLogo','plLogoPreview');
+setupImagePreview('bImageFile','bImage','bImagePreview');
+setupImagePreview('sLogoFile','sLogo','sLogoPreview');
+
 $('search').addEventListener('input',render);
 
 db.auth.onAuthStateChange((event)=>{
-
  if(event==='SIGNED_OUT'){
-
   $('dashboard').classList.add('hidden');
   $('loginPanel').classList.remove('hidden');
  }
 });
 
 window.addEventListener('resize',()=>{
-
  if(window.innerWidth>750){
-
   $('sidebar').classList.remove('drawer');
   $('drawerBackdrop').classList.remove('show');
  }
 });
 
 loadData();
-
 </script>
 </body>
 </html>
